@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment / secrets (e.g. AOC_SESSION)
+.env
+
+# Advent of Code puzzle inputs (per AoC guidelines, do not commit personal inputs)
+inputs/*.txt
+!inputs/*_example.txt
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
