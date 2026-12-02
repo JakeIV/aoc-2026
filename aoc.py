@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import importlib
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -13,7 +12,6 @@ from pathlib import Path
 from utils import INPUTS_DIR, ROOT_DIR, input_path, read_input
 
 DAYS_DIR = ROOT_DIR / "days"
-TESTS_DIR = ROOT_DIR / "tests"
 
 DAY_TEMPLATE = '''"""Advent of Code 2026 - Day {day:02d}."""
 
@@ -39,31 +37,6 @@ def part2(data: str) -> int | str | None:
     return None
 '''
 
-TEST_TEMPLATE = '''"""Tests for Advent of Code 2026 - Day {day:02d}."""
-
-import unittest
-
-from days import day{day:02d}
-from utils import read_input
-
-
-class TestDay{day:02d}(unittest.TestCase):
-    def setUp(self) -> None:
-        self.example = read_input({day}, example=True)
-
-    def test_part1_example(self) -> None:
-        # Update with the expected answer from the puzzle description
-        self.assertIsNone(day{day:02d}.part1(self.example))
-
-    def test_part2_example(self) -> None:
-        # Update with the expected answer from the puzzle description
-        self.assertIsNone(day{day:02d}.part2(self.example))
-
-
-if __name__ == "__main__":
-    unittest.main()
-'''
-
 
 def format_duration(seconds: float) -> str:
     if seconds < 1e-3:
@@ -79,12 +52,10 @@ def cmd_new(day: int, force: bool = False) -> int:
         return 1
 
     day_file = DAYS_DIR / f"day{day:02d}.py"
-    test_file = TESTS_DIR / f"test_day{day:02d}.py"
     puzzle_input = input_path(day, example=False)
     example_input = input_path(day, example=True)
 
     DAYS_DIR.mkdir(exist_ok=True)
-    TESTS_DIR.mkdir(exist_ok=True)
     INPUTS_DIR.mkdir(exist_ok=True)
 
     created: list[Path] = []
@@ -92,7 +63,6 @@ def cmd_new(day: int, force: bool = False) -> int:
 
     targets = [
         (day_file, DAY_TEMPLATE.format(day=day)),
-        (test_file, TEST_TEMPLATE.format(day=day)),
         (puzzle_input, ""),
         (example_input, ""),
     ]
@@ -155,15 +125,6 @@ def cmd_all(*, example: bool = False) -> int:
     return exit_code
 
 
-def cmd_test(day: int | None = None) -> int:
-    if day is not None:
-        target = f"tests.test_day{day:02d}"
-        cmd = [sys.executable, "-m", "unittest", "-v", target]
-    else:
-        cmd = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
-    return subprocess.call(cmd, cwd=ROOT_DIR)
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Advent of Code 2026 runner")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -180,9 +141,6 @@ def main(argv: list[str] | None = None) -> int:
     p_all = sub.add_parser("all", help="Run all implemented days")
     p_all.add_argument("-e", "--example", action="store_true", help="Use example inputs")
 
-    p_test = sub.add_parser("test", help="Run tests for one day or all days")
-    p_test.add_argument("day", type=int, nargs="?", help="Optional day number (1-25)")
-
     args = parser.parse_args(argv)
     if args.command == "new":
         return cmd_new(args.day, force=args.force)
@@ -190,8 +148,6 @@ def main(argv: list[str] | None = None) -> int:
         return run_day(args.day, example=args.example, part=args.part)
     if args.command == "all":
         return cmd_all(example=args.example)
-    if args.command == "test":
-        return cmd_test(args.day)
     return 1
 
 
